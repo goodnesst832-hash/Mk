@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -22,6 +21,7 @@
       --line: #e4eaf1;
       --bg: #f5f8fc;
     }
+
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
@@ -30,6 +30,7 @@
       color: var(--ink);
       font-family: "Cairo", Tahoma, Arial, sans-serif;
     }
+
     .topbar {
       height: 78px;
       padding: 0 max(5vw, 22px);
@@ -39,6 +40,7 @@
       border-bottom: 1px solid var(--line);
       gap: 16px;
     }
+
     .brand {
       display: flex;
       align-items: center;
@@ -46,6 +48,7 @@
       color: var(--navy);
       text-decoration: none;
     }
+
     .brand-mark {
       width: 42px;
       height: 42px;
@@ -56,11 +59,14 @@
       place-items: center;
       font-size: 30px;
     }
+
     .brand b { display: block; font-size: 16px; letter-spacing: 1px; }
     .brand small { display: block; font-size: 9px; letter-spacing: 2px; color: #78869a; }
+
     .topbar nav { display: flex; gap: 22px; }
     .topbar nav a { color: #526176; text-decoration: none; font-size: 13px; font-weight: 600; }
     .topbar nav a:hover { color: var(--blue); }
+
     .topbar-end { display: flex; align-items: center; gap: 8px; }
     .auth-badge {
       font-size: 11px;
@@ -83,6 +89,7 @@
       border-radius: 20px;
       white-space: nowrap;
     }
+
     .hero {
       background: linear-gradient(120deg, #0e1b30, #172e4c);
       color: #fff;
@@ -93,12 +100,14 @@
       align-items: center;
       min-height: 510px;
     }
+
     .eyebrow { font-size: 12px; color: #2c8ed9; font-weight: 800; letter-spacing: .3px; }
     .hero .eyebrow { color: #69cce9; }
     .hero h1 { font-size: clamp(35px, 5vw, 58px); line-height: 1.45; margin: 15px 0; }
     .hero h1 em { font-style: normal; color: #65cde9; }
     .hero-copy > p { max-width: 590px; color: #c0cddd; line-height: 2; font-size: 14px; }
     .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 26px 0 14px; }
+
     .btn {
       display: inline-flex;
       justify-content: center;
@@ -119,6 +128,7 @@
     .danger-outline { border: 1px solid #e2b4b4; color: #a82b2b; background: #fff5f5; }
     .small-btn { padding: 8px 14px; font-size: 12px; border-radius: 8px; }
     .notice { font-size: 11px !important; color: #9eafc3 !important; }
+
     .hero-visual {
       background: #1b304b;
       border: 1px solid #38516e;
@@ -200,10 +210,12 @@
     }
     .visual-bottom { border-top: 1px solid #38516e; padding-top: 14px; }
     .visual-bottom b { color: #65d1e9; }
+
     .section { padding: 70px max(7vw, 24px); }
     .section-heading { text-align: center; margin: 0 auto 35px; max-width: 650px; }
     .section-heading h2 { font-size: 30px; margin: 8px 0; }
     .section-heading p { font-size: 13px; color: var(--muted); line-height: 1.9; }
+
     .service-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
     .service { border: 1px solid var(--line); border-radius: 15px; padding: 23px; background: #fff; }
     .service > span {
@@ -218,6 +230,7 @@
     }
     .service h3 { font-size: 15px; margin: 17px 0 8px; }
     .service p, .steps p { font-size: 12px; line-height: 1.9; color: var(--muted); margin: 0; }
+
     .account-section {
       background: #fafcff;
       border-top: 1px solid var(--line);
@@ -232,6 +245,7 @@
       border-radius: 18px;
       box-shadow: 0 10px 35px #1c35500b;
     }
+
     .auth-tabs {
       display: flex;
       gap: 10px;
@@ -249,6 +263,7 @@
       cursor: pointer;
     }
     .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
     .logged-in-box {
       display: flex;
       justify-content: space-between;
@@ -260,6 +275,7 @@
     .account-actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .muted-text { color: var(--muted); font-size: 12px; margin: 0; }
     .hidden { display: none !important; }
+
     .auth-gate-box {
       max-width: 850px;
       margin: 0 auto 18px;
@@ -272,6 +288,7 @@
       text-align: center;
     }
     .auth-gate-box a { color: var(--blue); font-weight: 700; }
+
     .report-section { background: var(--bg); }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
     .form-grid label { display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 700; }
@@ -290,6 +307,7 @@
       box-shadow: 0 0 0 3px #438bd122;
     }
     .full { grid-column: 1 / -1; }
+
     .privacy-note {
       margin: 20px 0;
       padding: 14px;
@@ -310,6 +328,7 @@
       font-weight: 600;
     }
     .form-message.error { color: #b42318; }
+
     .tracker-toolbar {
       display: flex;
       justify-content: space-between;
@@ -345,10 +364,12 @@
     .updates-list li { font-size: 12px; color: #3d4d63; line-height: 1.7; }
     .updates-list small { color: var(--muted); font-size: 11px; margin-right: 6px; }
     .empty-state { text-align: center; color: var(--muted); font-size: 13px; padding: 16px; margin: 0; }
+
     .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
     .steps > div { border-right: 3px solid #4ab8df; padding: 4px 18px 8px; }
     .steps b { font-size: 25px; color: #2384c9; }
     .steps h3 { font-size: 15px; margin: 7px 0; }
+
     .safety-banner {
       margin: 0 max(7vw, 24px) 65px;
       background: #fff4e9;
@@ -372,6 +393,7 @@
     }
     .safety-banner b { font-size: 13px; }
     .safety-banner p { margin: 4px 0 0; font-size: 12px; color: #795a3c; line-height: 1.8; }
+
     footer {
       background: #0e1b30;
       color: #aebed0;
@@ -384,6 +406,7 @@
     }
     footer .brand { color: #fff; }
     footer p, footer > small { font-size: 10px; }
+
     @media (max-width: 960px) { .topbar nav { display: none; } }
     @media (max-width: 850px) {
       .topbar { padding: 0 18px; }
@@ -473,12 +496,14 @@
       <h2>تسجيل الدخول وإنشاء حساب</h2>
       <p>سجّل دخولك أو أنشئ حساباً جديداً لربط بلاغاتك به ومتابعة مستجداتها.</p>
     </div>
+
     <div class="account-card">
       <div id="loggedOutView">
         <div class="auth-tabs" role="tablist">
           <button type="button" class="tab-btn active" id="tabLogin" data-mode="login">تسجيل الدخول</button>
           <button type="button" class="tab-btn" id="tabSignup" data-mode="signup">إنشاء حساب جديد</button>
         </div>
+
         <form id="authForm" class="form-grid auth-grid" novalidate>
           <label id="fullNameField" class="full hidden">الاسم الكامل
             <input id="fullName" type="text" maxlength="100" autocomplete="name" placeholder="اكتب اسمك الكامل">
@@ -492,6 +517,7 @@
           <button class="btn primary submit full" type="submit" id="authSubmitBtn">تسجيل الدخول</button>
         </form>
       </div>
+
       <div id="loggedInView" class="hidden logged-in-box">
         <div>
           <span class="eyebrow">الحساب النشط</span>
@@ -503,6 +529,7 @@
           <button type="button" class="btn danger-outline" id="logoutBtn">تسجيل الخروج</button>
         </div>
       </div>
+
       <p id="authMessage" class="form-message" aria-live="polite"></p>
     </div>
   </section>
@@ -513,9 +540,11 @@
       <h2>إعداد بلاغ</h2>
       <p>يُحفظ البلاغ مرتبطاً بحسابك المسجّل مباشرة في قاعدة البيانات.</p>
     </div>
+
     <div id="reportAuthNotice" class="auth-gate-box">
       يرجى <a href="#account">تسجيل الدخول أو إنشاء حساب</a> أولاً لتفعيل إرسال البلاغ.
     </div>
+
     <form id="reportForm" class="report-card" novalidate>
       <div class="form-grid">
         <label>نوع البلاغ
@@ -557,6 +586,7 @@
       <h2>متابعة بلاغاتي</h2>
       <p>تظهر هنا البلاغات الخاصة بحسابك وحالتها وأي تحديثات يضيفها المشرف.</p>
     </div>
+
     <div class="tracker-wrap">
       <div class="tracker-toolbar">
         <span id="reportsCountText" class="muted-text">سجّل الدخول لعرض بلاغاتك.</span>
@@ -589,9 +619,8 @@
 </footer>
 
 <script>
-  // بيانات الاتصال بمشروع Supabase
-  const SUPABASE_URL = "https://zudzykuipyjresuxlxzt.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_9p8cyddscKjIoub3sfV8pg_kxIS5z-0";
+  const SUPABASE_URL = "https://zudzykuipyjresuxlxzt.supabase.co";
 
   const $ = (id) => document.getElementById(id);
 
@@ -624,16 +653,7 @@
   let isAuthSubmitting = false;
   let isReportSubmitting = false;
 
-  function isConfigReady() {
-    return typeof SUPABASE_URL === "string" &&
-      typeof SUPABASE_ANON_KEY === "string" &&
-      SUPABASE_URL.startsWith("https://") &&
-      !SUPABASE_URL.includes("YOUR_SUPABASE") &&
-      SUPABASE_ANON_KEY.trim().length > 10 &&
-      !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
-  }
-
-  const supabaseClient = (isConfigReady() && window.supabase?.createClient)
+  const supabaseClient = window.supabase?.createClient
     ? window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim())
     : null;
 
@@ -701,7 +721,7 @@
     if (!values) return;
 
     if (!supabaseClient) {
-      setMessage(authMessage, "لم تكتمل إعدادات الاتصال بقاعدة البيانات.", true);
+      setMessage(authMessage, "تعذر تهيئة عميل Supabase.", true);
       return;
     }
 
@@ -833,7 +853,7 @@
     if (isReportSubmitting) return;
 
     if (!supabaseClient) {
-      setMessage(formMessage, "لم تكتمل إعدادات الاتصال بقاعدة البيانات.", true);
+      setMessage(formMessage, "تعذر تهيئة عميل Supabase.", true);
       return;
     }
     if (!currentUser) {
@@ -989,7 +1009,7 @@
   async function initAuth() {
     if (!supabaseClient) {
       updateAuthUI(null);
-      setMessage(authMessage, "يجب إعداد رابط Supabase والمفتاح العام قبل تشغيل الموقع.", true);
+      setMessage(authMessage, "تعذر تهيئة عميل Supabase.", true);
       return;
     }
 
