@@ -4,10 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101d32">
+  <meta name="description" content="منصة مجتمعية مستقلة لاستقبال البلاغات ومتابعتها في موريتانيا.">
   <title>EYE GUARD | موريتانيا</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --navy: #101d32;
@@ -20,14 +22,8 @@
       --bg: #f5f8fc;
     }
 
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       background: #fff;
@@ -42,7 +38,7 @@
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--line);
-      gap: 20px;
+      gap: 16px;
     }
 
     .brand {
@@ -64,36 +60,31 @@
       font-size: 30px;
     }
 
-    .brand b {
-      display: block;
-      font-size: 16px;
-      letter-spacing: 1px;
-    }
+    .brand b { display: block; font-size: 16px; letter-spacing: 1px; }
+    .brand small { display: block; font-size: 9px; letter-spacing: 2px; color: #78869a; }
 
-    .brand small {
-      display: block;
-      font-size: 9px;
-      letter-spacing: 2px;
-      color: #78869a;
-    }
+    .topbar nav { display: flex; gap: 22px; }
+    .topbar nav a { color: #526176; text-decoration: none; font-size: 13px; font-weight: 600; }
+    .topbar nav a:hover { color: var(--blue); }
 
-    .topbar nav {
-      display: flex;
-      gap: 27px;
+    .topbar-end { display: flex; align-items: center; gap: 8px; }
+    .auth-badge {
+      font-size: 11px;
+      font-weight: 700;
+      background: #eaf5fc;
+      color: #1d63b0;
+      padding: 7px 11px;
+      border-radius: 20px;
+      white-space: nowrap;
     }
-
-    .topbar nav a {
-      color: #526176;
-      text-decoration: none;
-      font-size: 13px;
-    }
-
+    .auth-badge.active { background: #e7f7ef; color: #1b6b46; }
     .country {
       font-size: 12px;
       font-weight: 700;
       background: #f0f5fa;
       padding: 9px 13px;
       border-radius: 20px;
+      white-space: nowrap;
     }
 
     .hero {
@@ -107,41 +98,12 @@
       min-height: 510px;
     }
 
-    .eyebrow {
-      font-size: 12px;
-      color: #2c8ed9;
-      font-weight: 800;
-      letter-spacing: .3px;
-    }
-
-    .hero .eyebrow {
-      color: #69cce9;
-    }
-
-    .hero h1 {
-      font-size: clamp(35px, 5vw, 58px);
-      line-height: 1.45;
-      margin: 15px 0;
-    }
-
-    .hero h1 em {
-      font-style: normal;
-      color: #65cde9;
-    }
-
-    .hero-copy > p {
-      max-width: 590px;
-      color: #c0cddd;
-      line-height: 2;
-      font-size: 14px;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin: 26px 0 14px;
-    }
+    .eyebrow { font-size: 12px; color: #2c8ed9; font-weight: 800; letter-spacing: .3px; }
+    .hero .eyebrow { color: #69cce9; }
+    .hero h1 { font-size: clamp(35px, 5vw, 58px); line-height: 1.45; margin: 15px 0; }
+    .hero h1 em { font-style: normal; color: #65cde9; }
+    .hero-copy > p { max-width: 590px; color: #c0cddd; line-height: 2; font-size: 14px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 26px 0 14px; }
 
     .btn {
       display: inline-flex;
@@ -153,23 +115,16 @@
       font: 700 14px "Cairo", sans-serif;
       text-decoration: none;
       cursor: pointer;
+      transition: .2s;
     }
-
-    .primary {
-      background: var(--blue);
-      color: #fff;
-    }
-
-    .secondary {
-      border: 1px solid #62748b;
-      color: #fff;
-      background: transparent;
-    }
-
-    .notice {
-      font-size: 11px !important;
-      color: #9eafc3 !important;
-    }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .primary { background: var(--blue); color: #fff; }
+    .primary:hover:not(:disabled) { background: #1c64b5; }
+    .secondary { border: 1px solid #62748b; color: #fff; background: transparent; }
+    .secondary-dark { border: 1px solid #cdd8e4; color: var(--ink); background: #f8fafd; }
+    .danger-outline { border: 1px solid #e2b4b4; color: #a82b2b; background: #fff5f5; }
+    .small-btn { padding: 8px 14px; font-size: 12px; border-radius: 8px; }
+    .notice { font-size: 11px !important; color: #9eafc3 !important; }
 
     .hero-visual {
       background: #1b304b;
@@ -178,16 +133,13 @@
       padding: 18px;
       box-shadow: 0 25px 65px #06101f66;
     }
-
-    .visual-top,
-    .visual-bottom {
+    .visual-top, .visual-bottom {
       display: flex;
       justify-content: space-between;
       align-items: center;
       color: #c7d5e5;
       font-size: 11px;
     }
-
     .pulse {
       width: 8px;
       height: 8px;
@@ -196,7 +148,6 @@
       display: inline-block;
       margin-left: 6px;
     }
-
     .map-art {
       height: 260px;
       position: relative;
@@ -207,7 +158,6 @@
       display: grid;
       place-items: center;
     }
-
     .map-grid {
       position: absolute;
       inset: 0;
@@ -215,7 +165,6 @@
         linear-gradient(90deg, #6d92b11c 1px, transparent 1px);
       background-size: 28px 28px;
     }
-
     .map-shape {
       width: 180px;
       height: 205px;
@@ -224,69 +173,21 @@
       border: 1px solid #6ab7d1;
       filter: drop-shadow(0 0 18px #48bde755);
     }
-
-    .pin {
-      position: absolute;
-      color: #63d5ed;
-      text-shadow: 0 0 12px #63d5ed;
-      font-size: 24px;
-    }
-
+    .pin { position: absolute; color: #63d5ed; text-shadow: 0 0 12px #63d5ed; font-size: 24px; }
     .pin1 { top: 37%; left: 40%; }
     .pin2 { top: 57%; left: 56%; }
     .pin3 { top: 30%; left: 58%; }
+    .map-label { position: absolute; bottom: 13px; right: 15px; color: #c7d5e5; font-size: 11px; }
+    .visual-bottom { border-top: 1px solid #38516e; padding-top: 14px; }
+    .visual-bottom b { color: #65d1e9; }
 
-    .map-label {
-      position: absolute;
-      bottom: 13px;
-      right: 15px;
-      color: #c7d5e5;
-      font-size: 11px;
-    }
+    .section { padding: 70px max(7vw, 24px); }
+    .section-heading { text-align: center; margin: 0 auto 35px; max-width: 650px; }
+    .section-heading h2 { font-size: 30px; margin: 8px 0; }
+    .section-heading p { font-size: 13px; color: var(--muted); line-height: 1.9; }
 
-    .visual-bottom {
-      border-top: 1px solid #38516e;
-      padding-top: 14px;
-    }
-
-    .visual-bottom b {
-      color: #65d1e9;
-    }
-
-    .section {
-      padding: 75px max(7vw, 24px);
-    }
-
-    .section-heading {
-      text-align: center;
-      margin: 0 auto 35px;
-      max-width: 650px;
-    }
-
-    .section-heading h2 {
-      font-size: 30px;
-      margin: 8px 0;
-    }
-
-    .section-heading p {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.9;
-    }
-
-    .service-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-    }
-
-    .service {
-      border: 1px solid var(--line);
-      border-radius: 15px;
-      padding: 23px;
-      background: #fff;
-    }
-
+    .service-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .service { border: 1px solid var(--line); border-radius: 15px; padding: 23px; background: #fff; }
     .service > span {
       width: 43px;
       height: 43px;
@@ -297,25 +198,15 @@
       border-radius: 12px;
       font-size: 25px;
     }
+    .service h3 { font-size: 15px; margin: 17px 0 8px; }
+    .service p, .steps p { font-size: 12px; line-height: 1.9; color: var(--muted); margin: 0; }
 
-    .service h3 {
-      font-size: 15px;
-      margin: 17px 0 8px;
+    .account-section {
+      background: #fafcff;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
     }
-
-    .service p,
-    .steps p {
-      font-size: 12px;
-      line-height: 1.9;
-      color: var(--muted);
-      margin: 0;
-    }
-
-    .report-section {
-      background: var(--bg);
-    }
-
-    .report-card {
+    .account-card, .tracker-wrap, .report-card {
       max-width: 850px;
       margin: auto;
       background: #fff;
@@ -325,23 +216,53 @@
       box-shadow: 0 10px 35px #1c35500b;
     }
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-    }
-
-    .form-grid label {
+    .auth-tabs {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
     }
+    .tab-btn {
+      border: 1px solid #dbe3ec;
+      background: #f7fafe;
+      color: var(--ink);
+      padding: 9px 18px;
+      border-radius: 9px;
+      font: 700 13px "Cairo", sans-serif;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-    .form-grid input,
-    .form-grid select,
-    .form-grid textarea {
+    .logged-in-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .logged-in-box h3 { margin: 6px 0 2px; font-size: 18px; }
+    .account-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .muted-text { color: var(--muted); font-size: 12px; margin: 0; }
+    .hidden { display: none !important; }
+
+    .auth-gate-box {
+      max-width: 850px;
+      margin: 0 auto 18px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: #eef6ff;
+      border: 1px solid #c7def7;
+      color: #18497e;
+      font-size: 13px;
+      text-align: center;
+    }
+    .auth-gate-box a { color: var(--blue); font-weight: 700; }
+
+    .report-section { background: var(--bg); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .form-grid label { display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 700; }
+    .form-grid input, .form-grid select, .form-grid textarea {
       width: 100%;
       border: 1px solid #dbe3ec;
       border-radius: 9px;
@@ -351,17 +272,11 @@
       color: var(--ink);
       outline: none;
     }
-
-    .form-grid input:focus,
-    .form-grid select:focus,
-    .form-grid textarea:focus {
+    .form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus {
       border-color: #438bd1;
       box-shadow: 0 0 0 3px #438bd122;
     }
-
-    .full {
-      grid-column: 1 / -1;
-    }
+    .full { grid-column: 1 / -1; }
 
     .privacy-note {
       margin: 20px 0;
@@ -373,37 +288,57 @@
       font-size: 11px;
       line-height: 1.9;
     }
-
-    .submit {
-      width: 100%;
-    }
-
+    .submit { width: 100%; }
     .form-message {
       font-size: 12px;
-      color: #236d51;
+      color: #1d6b4a;
       text-align: center;
+      margin: 14px 0 0;
+      min-height: 18px;
+      font-weight: 600;
     }
+    .form-message.error { color: #b42318; }
 
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
+    .tracker-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
     }
+    .reports-list { display: flex; flex-direction: column; gap: 14px; }
+    .report-item { border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: #fcfdff; }
+    .report-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .report-item-title { font-size: 15px; font-weight: 800; margin: 0; }
+    .report-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 20px;
+      background: #eaf5fc;
+      color: #1c64b5;
+    }
+    .report-desc { font-size: 13px; line-height: 1.8; margin: 12px 0 0; color: var(--ink); white-space: pre-line; }
+    .updates-box { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #dce5ef; }
+    .updates-box b { font-size: 12px; color: var(--navy); display: block; margin-bottom: 8px; }
+    .updates-list { margin: 0; padding-right: 18px; display: flex; flex-direction: column; gap: 6px; }
+    .updates-list li { font-size: 12px; color: #3d4d63; line-height: 1.7; }
+    .updates-list small { color: var(--muted); font-size: 11px; margin-right: 6px; }
+    .empty-state { text-align: center; color: var(--muted); font-size: 13px; padding: 16px; margin: 0; }
 
-    .steps > div {
-      border-right: 3px solid #4ab8df;
-      padding: 4px 18px 8px;
-    }
-
-    .steps b {
-      font-size: 25px;
-      color: #2384c9;
-    }
-
-    .steps h3 {
-      font-size: 15px;
-      margin: 7px 0;
-    }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .steps > div { border-right: 3px solid #4ab8df; padding: 4px 18px 8px; }
+    .steps b { font-size: 25px; color: #2384c9; }
+    .steps h3 { font-size: 15px; margin: 7px 0; }
 
     .safety-banner {
       margin: 0 max(7vw, 24px) 65px;
@@ -415,7 +350,6 @@
       gap: 15px;
       align-items: flex-start;
     }
-
     .safety-banner > span {
       width: 28px;
       height: 28px;
@@ -427,17 +361,8 @@
       font-weight: 900;
       flex-shrink: 0;
     }
-
-    .safety-banner b {
-      font-size: 13px;
-    }
-
-    .safety-banner p {
-      margin: 4px 0 0;
-      font-size: 12px;
-      color: #795a3c;
-      line-height: 1.8;
-    }
+    .safety-banner b { font-size: 13px; }
+    .safety-banner p { margin: 4px 0 0; font-size: 12px; color: #795a3c; line-height: 1.8; }
 
     footer {
       background: #0e1b30;
@@ -449,31 +374,23 @@
       gap: 20px;
       flex-wrap: wrap;
     }
+    footer .brand { color: #fff; }
+    footer p, footer > small { font-size: 10px; }
 
-    footer .brand {
-      color: #fff;
-    }
-
-    footer p,
-    footer > small {
-      font-size: 10px;
-    }
-
+    @media (max-width: 960px) { .topbar nav { display: none; } }
     @media (max-width: 850px) {
       .topbar { padding: 0 18px; }
-      .topbar nav { display: none; }
       .hero { grid-template-columns: 1fr; padding: 55px 24px; gap: 30px; }
       .hero-visual { max-width: 550px; width: 100%; margin: auto; }
       .service-grid { grid-template-columns: repeat(2, 1fr); }
       .section { padding: 58px 22px; }
     }
-
     @media (max-width: 520px) {
-      .country { font-size: 10px; padding: 7px; }
+      .country, .auth-badge { font-size: 10px; padding: 7px 9px; }
       .hero h1 { font-size: 37px; }
       .service-grid, .steps, .form-grid { grid-template-columns: 1fr; }
       .full { grid-column: auto; }
-      .report-card { padding: 18px; }
+      .report-card, .account-card, .tracker-wrap { padding: 18px; }
       .section-heading h2 { font-size: 25px; }
       footer { display: block; }
       footer p { line-height: 1.8; }
@@ -489,25 +406,30 @@
   <nav>
     <a href="#services">الخدمات</a>
     <a href="#how">كيف تعمل؟</a>
+    <a href="#account">الحساب</a>
     <a href="#report">تقديم بلاغ</a>
+    <a href="#my-reports">بلاغاتي</a>
   </nav>
-  <span class="country">🇲🇷 موريتانيا</span>
+  <div class="topbar-end">
+    <span id="authBadge" class="auth-badge">زائر</span>
+    <span class="country">🇲🇷 موريتانيا</span>
+  </div>
 </header>
 
 <main>
   <section class="hero">
     <div class="hero-copy">
-      <span class="eyebrow">منصة مجتمعية للسلامة العامة</span>
+      <span class="eyebrow">منصة مجتمعية مستقلة للسلامة العامة</span>
       <h1>عينٌ على السلامة،<br><em>ومجتمعٌ أكثر أماناً.</em></h1>
-      <p>منصة موريتانية تساعد السكان على إرسال بلاغات مسؤولة عن الحوادث والمخاطر، ومتابعتها عبر مسار مراجعة يحترم الخصوصية.</p>
+      <p>منصة موريتانية مستقلة تساعد السكان على إرسال بلاغات مسؤولة عن الحوادث والمخاطر، ومتابعتها عبر حساب شخصي يحترم الخصوصية.</p>
       <div class="hero-actions">
         <a class="btn primary" href="#report">＋ تقديم بلاغ</a>
-        <a class="btn secondary" href="#how">اكتشف طريقة العمل</a>
+        <a class="btn secondary" href="#account">الدخول / إنشاء حساب</a>
       </div>
-      <p class="notice">هذه نسخة تجريبية للعرض فقط؛ لا ترسل بلاغات فعلية ولا تتصل بالشرطة.</p>
+      <p class="notice">يلزم تسجيل الدخول بحساب مواطن لتقديم البلاغات ومتابعة حالتها وتحديثاتها.</p>
     </div>
     <div class="hero-visual">
-      <div class="visual-top"><span class="pulse"></span> موريتانيا · منصة تجريبية</div>
+      <div class="visual-top"><span class="pulse"></span> موريتانيا · منصة البلاغات والمتابعة</div>
       <div class="map-art">
         <div class="map-grid"></div>
         <div class="map-shape"></div>
@@ -532,12 +454,61 @@
     </div>
   </section>
 
+  <section class="section account-section" id="account">
+    <div class="section-heading">
+      <span class="eyebrow">حساب المواطن</span>
+      <h2>تسجيل الدخول وإنشاء حساب</h2>
+      <p>سجّل دخولك أو أنشئ حساباً جديداً لربط بلاغاتك به ومتابعة مستجداتها.</p>
+    </div>
+
+    <div class="account-card">
+      <div id="loggedOutView">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="tab-btn active" id="tabLogin" data-mode="login">تسجيل الدخول</button>
+          <button type="button" class="tab-btn" id="tabSignup" data-mode="signup">إنشاء حساب جديد</button>
+        </div>
+
+        <form id="authForm" class="form-grid auth-grid">
+          <label id="fullNameField" class="full hidden">الاسم الكامل
+            <input id="fullName" type="text" maxlength="100" autocomplete="name" placeholder="اكتب اسمك الكامل">
+          </label>
+          <label>البريد الإلكتروني
+            <input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+          </label>
+          <label>كلمة المرور
+            <input id="authPassword" type="password" minlength="6" autocomplete="current-password" placeholder="6 أحرف أو أكثر" required>
+          </label>
+          <button class="btn primary submit full" type="submit" id="authSubmitBtn">تسجيل الدخول</button>
+        </form>
+      </div>
+
+      <div id="loggedInView" class="hidden logged-in-box">
+        <div>
+          <span class="eyebrow">الحساب النشط</span>
+          <h3 id="userDisplayName">مستخدم مسجّل</h3>
+          <p id="userDisplayEmail" class="muted-text"></p>
+        </div>
+        <div class="account-actions">
+          <a class="btn secondary-dark" href="#report">تقديم بلاغ</a>
+          <button type="button" class="btn danger-outline" id="logoutBtn">تسجيل الخروج</button>
+        </div>
+      </div>
+
+      <p id="authMessage" class="form-message" aria-live="polite"></p>
+    </div>
+  </section>
+
   <section class="section report-section" id="report">
     <div class="section-heading">
-      <span class="eyebrow">نموذج تجريبي</span>
+      <span class="eyebrow">نموذج البلاغ</span>
       <h2>إعداد بلاغ</h2>
-      <p>املأ الحقول لتجربة الواجهة. لن تُحفظ المعلومات أو تُرسل إلى أي جهة.</p>
+      <p>يُحفظ البلاغ مرتبطاً بحسابك المسجّل مباشرة في قاعدة البيانات.</p>
     </div>
+
+    <div id="reportAuthNotice" class="auth-gate-box">
+      يرجى <a href="#account">تسجيل الدخول أو إنشاء حساب</a> أولاً لتفعيل إرسال البلاغ.
+    </div>
+
     <form id="reportForm" class="report-card">
       <div class="form-grid">
         <label>نوع البلاغ
@@ -554,81 +525,384 @@
         <label>الولاية
           <select id="wilaya" required>
             <option value="">اختر الولاية</option>
-            <option>الحوض الشرقي</option>
-            <option>الحوض الغربي</option>
-            <option>لعصابه</option>
-            <option>كوركول</option>
-            <option>لبراكنه</option>
-            <option>اترارزه</option>
-            <option>آدرار</option>
-            <option>داخلت نواذيبو</option>
-            <option>تكانت</option>
-            <option>كيديماغا</option>
-            <option>تيرس زمور</option>
-            <option>إينشيري</option>
-            <option>نواكشوط الشمالية</option>
-            <option>نواكشوط الغربية</option>
-            <option>نواكشوط الجنوبية</option>
+            <option>الحوض الشرقي</option><option>الحوض الغربي</option><option>لعصابه</option>
+            <option>كوركول</option><option>لبراكنه</option><option>اترارزه</option>
+            <option>آدرار</option><option>داخلت نواذيبو</option><option>تكانت</option>
+            <option>كيديماغا</option><option>تيرس زمور</option><option>إينشيري</option>
+            <option>نواكشوط الشمالية</option><option>نواكشوط الغربية</option><option>نواكشوط الجنوبية</option>
           </select>
         </label>
-        <label>المقاطعة أو الحي <input id="district" type="text" placeholder="اكتب اسم المقاطعة أو الحي" required></label>
+        <label>المقاطعة أو الحي <input id="district" type="text" maxlength="120" placeholder="اكتب اسم المقاطعة أو الحي" required></label>
         <label>وقت وقوع الواقعة (اختياري) <input id="incidentTime" type="datetime-local"></label>
         <label class="full">وصف مختصر لما حدث
           <textarea id="description" rows="5" maxlength="1200" placeholder="اكتب ما شاهدته أو تعرفه مباشرة، وتجنب التخمين أو اتهام أشخاص بالاسم." required></textarea>
         </label>
       </div>
       <div class="privacy-note"><b>حماية الخصوصية:</b> لا تكتب أسماء أشخاص أو أرقام هواتفهم أو عناوينهم الخاصة، ولا ترفق صوراً تكشف هوية أشخاص. لا تذهب للتحقق بنفسك.</div>
-      <button class="btn primary submit" type="submit">معاينة البلاغ التجريبي</button>
+      <button class="btn primary submit" type="submit" id="submitReportBtn" disabled>إرسال البلاغ</button>
       <p id="formMessage" class="form-message" aria-live="polite"></p>
     </form>
   </section>
 
-  <section class="section" id="how">
+  <section class="section" id="my-reports">
     <div class="section-heading">
-      <span class="eyebrow">مسار واضح ومسؤول</span>
-      <h2>كيف ستعمل المنصة؟</h2>
+      <span class="eyebrow">سجل المتابعة</span>
+      <h2>متابعة بلاغاتي</h2>
+      <p>تظهر هنا البلاغات الخاصة بحسابك وحالتها وأي تحديثات يضيفها المشرف.</p>
     </div>
+
+    <div class="tracker-wrap">
+      <div class="tracker-toolbar">
+        <span id="reportsCountText" class="muted-text">سجّل الدخول لعرض بلاغاتك.</span>
+        <button type="button" class="btn secondary-dark small-btn" id="refreshReportsBtn">تحديث القائمة</button>
+      </div>
+      <div id="myReportsList" class="reports-list">
+        <p class="empty-state">سجّل الدخول لعرض بلاغاتك.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="section-heading"><span class="eyebrow">مسار واضح ومسؤول</span><h2>كيف تعمل المنصة؟</h2></div>
     <div class="steps">
-      <div><b>01</b><h3>إرسال البلاغ</h3><p>يصف المستخدم الواقعة ويحدد المنطقة.</p></div>
+      <div><b>01</b><h3>إرسال البلاغ</h3><p>يصف المستخدم الواقعة ويحدد المنطقة عبر حسابه.</p></div>
       <div><b>02</b><h3>المراجعة</h3><p>يراجع فريق مخوّل البلاغات ويعالج البلاغات الكيدية والمكررة.</p></div>
-      <div><b>03</b><h3>الإحالة الرسمية</h3><p>بعد الحصول على موافقات الجهات، تُحال البلاغات عبر قناة معتمدة.</p></div>
+      <div><b>03</b><h3>الإحالة الرسمية</h3><p>لا تتم الإحالة إلى أي جهة إلا عبر قناة معتمدة وبعد الحصول على الموافقات اللازمة.</p></div>
     </div>
   </section>
 
   <section class="safety-banner">
-    <span>!</span>
-    <div>
-      <b>في حالة الخطر الفوري</b>
-      <p>لا تنتظر المنصة التجريبية. اتصل بخدمات الطوارئ أو الشرطة مباشرة، ولا تواجه المشتبه بهم بنفسك.</p>
-    </div>
+    <span>!</span><div><b>في حالة الخطر الفوري</b><p>لا تنتظر المنصة. اتصل بخدمات الطوارئ أو الشرطة مباشرة، ولا تواجه المشتبه بهم بنفسك.</p></div>
   </section>
 </main>
 
 <footer>
   <div class="brand"><span class="brand-mark">◇</span><span><b>EYE GUARD</b><small>MAURITANIA</small></span></div>
-  <p>مشروع تجريبي قيد التطوير · لا يمثل جهة حكومية ولا يدّعي الشراكة معها.</p>
+  <p>منصة مجتمعية مستقلة، ولا تمثل جهة حكومية ولا تدّعي الشراكة معها.</p>
   <small>© 2026 EYE GUARD MAURITANIA</small>
 </footer>
 
 <script>
-  const form = document.getElementById("reportForm");
-  const message = document.getElementById("formMessage");
+  const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+  const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
 
-  form.addEventListener("submit", (event) => {
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+
+  const $ = (id) => document.getElementById(id);
+
+  const authBadge = $("authBadge");
+  const loggedOutView = $("loggedOutView");
+  const loggedInView = $("loggedInView");
+  const tabLogin = $("tabLogin");
+  const tabSignup = $("tabSignup");
+  const fullNameField = $("fullNameField");
+  const fullNameInput = $("fullName");
+  const authEmailInput = $("authEmail");
+  const authPasswordInput = $("authPassword");
+  const authSubmitBtn = $("authSubmitBtn");
+  const authForm = $("authForm");
+  const authMessage = $("authMessage");
+  const logoutBtn = $("logoutBtn");
+  const userDisplayName = $("userDisplayName");
+  const userDisplayEmail = $("userDisplayEmail");
+  const reportAuthNotice = $("reportAuthNotice");
+  const reportForm = $("reportForm");
+  const submitReportBtn = $("submitReportBtn");
+  const formMessage = $("formMessage");
+  const reportsCountText = $("reportsCountText");
+  const refreshReportsBtn = $("refreshReportsBtn");
+  const myReportsList = $("myReportsList");
+
+  let authMode = "login";
+  let currentUser = null;
+  let loadSequence = 0;
+
+  function isConfigReady() {
+    return SUPABASE_URL.startsWith("https://") &&
+      !SUPABASE_URL.includes("YOUR_SUPABASE") &&
+      SUPABASE_ANON_KEY.length > 10 &&
+      !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
+  }
+
+  function setMessage(element, message, isError = false) {
+    element.textContent = message || "";
+    element.classList.toggle("error", Boolean(isError));
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    const signup = mode === "signup";
+    tabLogin.classList.toggle("active", !signup);
+    tabSignup.classList.toggle("active", signup);
+    fullNameField.classList.toggle("hidden", !signup);
+    fullNameInput.required = signup;
+    authPasswordInput.autocomplete = signup ? "new-password" : "current-password";
+    authSubmitBtn.textContent = signup ? "إنشاء حساب" : "تسجيل الدخول";
+    setMessage(authMessage, "");
+  }
+
+  tabLogin.addEventListener("click", () => setAuthMode("login"));
+  tabSignup.addEventListener("click", () => setAuthMode("signup"));
+
+  authForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!form.reportValidity()) return;
+    if (!authForm.reportValidity()) return;
 
-    const preview = {
-      category: document.getElementById("category").value,
-      wilaya: document.getElementById("wilaya").value,
-      district: document.getElementById("district").value.trim(),
-      incidentTime: document.getElementById("incidentTime").value || null,
-      description: document.getElementById("description").value.trim()
+    if (!isConfigReady()) {
+      setMessage(authMessage, "لم تكتمل إعدادات الاتصال بقاعدة البيانات.", true);
+      return;
+    }
+
+    const email = authEmailInput.value.trim();
+    const password = authPasswordInput.value;
+    const fullName = fullNameInput.value.trim();
+
+    authSubmitBtn.disabled = true;
+    setMessage(authMessage, authMode === "signup" ? "جارٍ إنشاء الحساب..." : "جارٍ تسجيل الدخول...");
+
+    try {
+      if (authMode === "signup") {
+        if (!fullName) throw new Error("يرجى كتابة الاسم الكامل.");
+
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: fullName } }
+        });
+        if (error) throw error;
+
+        authForm.reset();
+        if (data.session) {
+          setMessage(authMessage, "تم إنشاء الحساب وتسجيل الدخول بنجاح.");
+        } else {
+          setMessage(authMessage, "تم إنشاء الحساب. تحقق من بريدك الإلكتروني ثم سجّل الدخول.");
+        }
+      } else {
+        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        authForm.reset();
+        setMessage(authMessage, "تم تسجيل الدخول بنجاح.");
+      }
+    } catch (error) {
+      setMessage(authMessage, error.message || "تعذر إتمام العملية.", true);
+    } finally {
+      authSubmitBtn.disabled = false;
+    }
+  });
+
+  logoutBtn.addEventListener("click", async () => {
+    logoutBtn.disabled = true;
+    try {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) throw error;
+      setMessage(authMessage, "تم تسجيل الخروج.");
+    } catch (error) {
+      setMessage(authMessage, error.message || "تعذر تسجيل الخروج.", true);
+    } finally {
+      logoutBtn.disabled = false;
+    }
+  });
+
+  function updateAuthUI(user) {
+    currentUser = user || null;
+    loadSequence++;
+
+    if (currentUser) {
+      const name = currentUser.user_metadata?.full_name || "مواطن مسجّل";
+      authBadge.textContent = name;
+      authBadge.classList.add("active");
+      loggedOutView.classList.add("hidden");
+      loggedInView.classList.remove("hidden");
+      userDisplayName.textContent = name;
+      userDisplayEmail.textContent = currentUser.email || "";
+      reportAuthNotice.classList.add("hidden");
+      submitReportBtn.disabled = false;
+      loadMyReports();
+    } else {
+      authBadge.textContent = "زائر";
+      authBadge.classList.remove("active");
+      loggedOutView.classList.remove("hidden");
+      loggedInView.classList.add("hidden");
+      reportAuthNotice.classList.remove("hidden");
+      submitReportBtn.disabled = true;
+      reportsCountText.textContent = "سجّل الدخول لعرض بلاغاتك.";
+      myReportsList.innerHTML = '<p class="empty-state">سجّل الدخول لعرض بلاغاتك.</p>';
+    }
+  }
+
+  reportForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!reportForm.reportValidity()) return;
+
+    if (!isConfigReady()) {
+      setMessage(formMessage, "لم تكتمل إعدادات الاتصال بقاعدة البيانات.", true);
+      return;
+    }
+    if (!currentUser) {
+      setMessage(formMessage, "يجب تسجيل الدخول أولاً قبل إرسال البلاغ.", true);
+      $("account").scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+
+    const userId = currentUser.id;
+    const incidentRaw = $("incidentTime").value;
+    const payload = {
+      reporter_id: userId,
+      category: $("category").value,
+      wilaya: $("wilaya").value,
+      district: $("district").value.trim(),
+      description: $("description").value.trim(),
+      incident_at: incidentRaw ? new Date(incidentRaw).toISOString() : null
     };
 
-    message.textContent = "نجحت تجربة تعبئة النموذج. لم يتم حفظ البلاغ أو إرساله؛ هذه واجهة تجريبية فقط.";
-    console.info("EYE GUARD demo form preview:", preview);
+    submitReportBtn.disabled = true;
+    setMessage(formMessage, "جارٍ حفظ البلاغ...");
+
+    try {
+      const { error } = await supabaseClient.from("reports").insert(payload);
+      if (error) throw error;
+      setMessage(formMessage, "تم حفظ البلاغ في قاعدة البيانات بنجاح.");
+      reportForm.reset();
+      await loadMyReports();
+    } catch (error) {
+      setMessage(formMessage, error.message || "تعذر حفظ البلاغ.", true);
+    } finally {
+      submitReportBtn.disabled = !currentUser;
+    }
   });
+
+  function escapeHTML(value) {
+    return String(value ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function formatDate(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleString("ar-MR", { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  function translateStatus(status) {
+    const labels = {
+      received: "تم استلام البلاغ",
+      pending: "قيد المراجعة",
+      reviewing: "قيد المراجعة",
+      in_progress: "جارٍ المعالجة",
+      resolved: "تمت المعالجة",
+      rejected: "لم يتم اعتماد البلاغ",
+      closed: "مغلق"
+    };
+    return labels[status] || status || "قيد المراجعة";
+  }
+
+  async function loadMyReports() {
+    if (!currentUser || !isConfigReady()) return;
+
+    const userId = currentUser.id;
+    const thisLoad = ++loadSequence;
+    reportsCountText.textContent = "جارٍ تحميل البلاغات...";
+    myReportsList.innerHTML = '<p class="empty-state">جارٍ جلب بياناتك...</p>';
+
+    try {
+      const { data: reports, error } = await supabaseClient
+        .from("reports")
+        .select("id, category, wilaya, district, description, incident_at, status, created_at")
+        .eq("reporter_id", userId)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      if (thisLoad !== loadSequence || currentUser?.id !== userId) return;
+
+      if (!reports?.length) {
+        reportsCountText.textContent = "عدد البلاغات: 0";
+        myReportsList.innerHTML = '<p class="empty-state">لم تقدم أي بلاغ حتى الآن.</p>';
+        return;
+      }
+
+      const ids = reports.map((report) => report.id);
+      const { data: updates, error: updatesError } = await supabaseClient
+        .from("report_updates")
+        .select("report_id, note, created_at")
+        .in("report_id", ids)
+        .order("created_at", { ascending: true });
+
+      if (updatesError) throw updatesError;
+      if (thisLoad !== loadSequence || currentUser?.id !== userId) return;
+
+      const byReport = {};
+      (updates || []).forEach((update) => {
+        (byReport[update.report_id] ||= []).push(update);
+      });
+
+      reportsCountText.textContent = `عدد البلاغات: ${reports.length}`;
+      myReportsList.innerHTML = reports.map((report) => {
+        const location = [report.wilaya, report.district].filter(Boolean).join(" — ");
+        const created = formatDate(report.created_at);
+        const notes = byReport[report.id] || [];
+        const updatesHTML = notes.length
+          ? `<div class="updates-box"><b>تحديثات البلاغ</b><ul class="updates-list">${
+              notes.map((item) => `<li>${escapeHTML(item.note || "تحديث جديد")}${
+                item.created_at ? `<small>(${escapeHTML(formatDate(item.created_at))})</small>` : ""
+              }</li>`).join("")
+            }</ul></div>`
+          : '<div class="updates-box"><span class="muted-text">لا توجد تحديثات إضافية حتى الآن.</span></div>';
+
+        return `<article class="report-item">
+          <div class="report-item-top">
+            <div>
+              <h3 class="report-item-title">${escapeHTML(report.category || "بلاغ")}</h3>
+              <div class="report-meta">${escapeHTML(location)}${created ? ` · ${escapeHTML(created)}` : ""}</div>
+            </div>
+            <span class="status-pill">${escapeHTML(translateStatus(report.status))}</span>
+          </div>
+          <p class="report-desc">${escapeHTML(report.description || "")}</p>
+          ${updatesHTML}
+        </article>`;
+      }).join("");
+    } catch (error) {
+      if (thisLoad !== loadSequence || currentUser?.id !== userId) return;
+      reportsCountText.textContent = "تعذر تحميل البلاغات";
+      myReportsList.innerHTML = `<p class="empty-state">تعذر تحميل البلاغات: ${escapeHTML(error.message || "خطأ غير متوقع")}</p>`;
+    }
+  }
+
+  refreshReportsBtn.addEventListener("click", () => {
+    if (!currentUser) {
+      setMessage(authMessage, "يرجى تسجيل الدخول أولاً لعرض بلاغاتك.", true);
+      return;
+    }
+    loadMyReports();
+  });
+
+  async function initAuth() {
+    if (!isConfigReady()) {
+      updateAuthUI(null);
+      setMessage(authMessage, "يجب إعداد رابط Supabase والمفتاح العام قبل تشغيل الموقع.", true);
+      return;
+    }
+
+    try {
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) throw error;
+      updateAuthUI(data.session?.user || null);
+
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        updateAuthUI(session?.user || null);
+      });
+    } catch (error) {
+      setMessage(authMessage, error.message || "تعذر الاتصال بخدمة الحسابات.", true);
+    }
+  }
+
+  initAuth();
 </script>
 </body>
 </html>
