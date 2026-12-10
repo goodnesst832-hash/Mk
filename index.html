@@ -76,6 +76,9 @@
       padding: 7px 11px;
       border-radius: 20px;
       white-space: nowrap;
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .auth-badge.active { background: #e7f7ef; color: #1b6b46; }
     .country {
@@ -148,36 +151,63 @@
       display: inline-block;
       margin-left: 6px;
     }
-    .map-art {
+    .status-panel {
       height: 260px;
       position: relative;
       overflow: hidden;
       margin: 17px 0;
       background: #142842;
       border-radius: 14px;
-      display: grid;
-      place-items: center;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .map-grid {
+    .status-panel-grid {
       position: absolute;
       inset: 0;
       background-image: linear-gradient(#6d92b11c 1px, transparent 1px),
         linear-gradient(90deg, #6d92b11c 1px, transparent 1px);
       background-size: 28px 28px;
+      pointer-events: none;
     }
-    .map-shape {
-      width: 180px;
-      height: 205px;
-      background: linear-gradient(145deg, #315d78, #1e425f);
-      clip-path: polygon(19% 4%, 68% 0, 91% 20%, 84% 42%, 97% 59%, 73% 78%, 58% 98%, 38% 83%, 18% 87%, 9% 62%, 0 40%);
-      border: 1px solid #6ab7d1;
-      filter: drop-shadow(0 0 18px #48bde755);
+    .status-cards {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
     }
-    .pin { position: absolute; color: #63d5ed; text-shadow: 0 0 12px #63d5ed; font-size: 24px; }
-    .pin1 { top: 37%; left: 40%; }
-    .pin2 { top: 57%; left: 56%; }
-    .pin3 { top: 30%; left: 58%; }
-    .map-label { position: absolute; bottom: 13px; right: 15px; color: #c7d5e5; font-size: 11px; }
+    .status-mini {
+      background: #1a3252;
+      border: 1px solid #335278;
+      border-radius: 11px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .status-mini b {
+      display: block;
+      font-size: 15px;
+      color: #65cde9;
+      margin-bottom: 4px;
+    }
+    .status-mini span {
+      display: block;
+      font-size: 11px;
+      color: #c7d5e5;
+      line-height: 1.5;
+    }
+    .status-summary {
+      position: relative;
+      z-index: 1;
+      background: #102036;
+      border: 1px solid #2b4668;
+      border-radius: 11px;
+      padding: 12px 14px;
+      color: #c7d5e5;
+      font-size: 12px;
+      line-height: 1.7;
+    }
     .visual-bottom { border-top: 1px solid #38516e; padding-top: 14px; }
     .visual-bottom b { color: #65d1e9; }
 
@@ -388,7 +418,8 @@
     @media (max-width: 520px) {
       .country, .auth-badge { font-size: 10px; padding: 7px 9px; }
       .hero h1 { font-size: 37px; }
-      .service-grid, .steps, .form-grid { grid-template-columns: 1fr; }
+      .service-grid, .steps, .form-grid, .status-cards { grid-template-columns: 1fr; }
+      .status-panel { height: auto; gap: 12px; }
       .full { grid-column: auto; }
       .report-card, .account-card, .tracker-wrap { padding: 18px; }
       .section-heading h2 { font-size: 25px; }
@@ -430,11 +461,16 @@
     </div>
     <div class="hero-visual">
       <div class="visual-top"><span class="pulse"></span> موريتانيا · منصة البلاغات والمتابعة</div>
-      <div class="map-art">
-        <div class="map-grid"></div>
-        <div class="map-shape"></div>
-        <span class="pin pin1">●</span><span class="pin pin2">●</span><span class="pin pin3">●</span>
-        <div class="map-label">خريطة موريتانيا</div>
+      <div class="status-panel">
+        <div class="status-panel-grid"></div>
+        <div class="status-cards">
+          <div class="status-mini"><b>15</b><span>ولاية موريتانية</span></div>
+          <div class="status-mini"><b>مراجعة</b><span>تدقيق قبل الإحالة</span></div>
+          <div class="status-mini"><b>متابعة</b><span>تحديثات الحالة</span></div>
+        </div>
+        <div class="status-summary">
+          تُحفظ البلاغات تحت حسابك الشخصي وتُراجع بعناية لحماية الخصوصية وتجنب البلاغات الكيدية.
+        </div>
       </div>
       <div class="visual-bottom"><span>خصوصية البلاغات</span><b>أولوية أساسية</b></div>
     </div>
@@ -468,7 +504,7 @@
           <button type="button" class="tab-btn" id="tabSignup" data-mode="signup">إنشاء حساب جديد</button>
         </div>
 
-        <form id="authForm" class="form-grid auth-grid">
+        <form id="authForm" class="form-grid auth-grid" novalidate>
           <label id="fullNameField" class="full hidden">الاسم الكامل
             <input id="fullName" type="text" maxlength="100" autocomplete="name" placeholder="اكتب اسمك الكامل">
           </label>
@@ -509,7 +545,7 @@
       يرجى <a href="#account">تسجيل الدخول أو إنشاء حساب</a> أولاً لتفعيل إرسال البلاغ.
     </div>
 
-    <form id="reportForm" class="report-card">
+    <form id="reportForm" class="report-card" novalidate>
       <div class="form-grid">
         <label>نوع البلاغ
           <select id="category" required>
@@ -586,11 +622,6 @@
   const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
   const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
 
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_ANON_KEY
-  );
-
   const $ = (id) => document.getElementById(id);
 
   const authBadge = $("authBadge");
@@ -619,12 +650,33 @@
   let authMode = "login";
   let currentUser = null;
   let loadSequence = 0;
+  let isAuthSubmitting = false;
+  let isReportSubmitting = false;
 
   function isConfigReady() {
-    return SUPABASE_URL.startsWith("https://") &&
+    return typeof SUPABASE_URL === "string" &&
+      typeof SUPABASE_ANON_KEY === "string" &&
+      SUPABASE_URL.startsWith("https://") &&
       !SUPABASE_URL.includes("YOUR_SUPABASE") &&
-      SUPABASE_ANON_KEY.length > 10 &&
+      SUPABASE_ANON_KEY.trim().length > 10 &&
       !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
+  }
+
+  const supabaseClient = (isConfigReady() && window.supabase?.createClient)
+    ? window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim())
+    : null;
+
+  function localizeError(err) {
+    const raw = (err && (err.message || err.error_description)) ? String(err.message || err.error_description) : "";
+    const lower = raw.toLowerCase();
+    if (!raw) return "تعذر إتمام العملية.";
+    if (lower.includes("invalid login credentials")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+    if (lower.includes("email not confirmed")) return "يرجى تأكيد بريدك الإلكتروني أولاً قبل تسجيل الدخول.";
+    if (lower.includes("user already registered") || lower.includes("already exists")) return "هذا البريد الإلكتروني مسجّل مسبقاً.";
+    if (lower.includes("password should be at least")) return "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.";
+    if (lower.includes("row-level security")) return "تعذر تنفيذ العملية بسبب سياسات الصلاحيات في قاعدة البيانات.";
+    if (lower.includes("failed to fetch") || lower.includes("networkerror")) return "تعذر الاتصال بالخادم، تحقق من الإنترنت.";
+    return raw;
   }
 
   function setMessage(element, message, isError = false) {
@@ -647,30 +699,51 @@
   tabLogin.addEventListener("click", () => setAuthMode("login"));
   tabSignup.addEventListener("click", () => setAuthMode("signup"));
 
-  authForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!authForm.reportValidity()) return;
-
-    if (!isConfigReady()) {
-      setMessage(authMessage, "لم تكتمل إعدادات الاتصال بقاعدة البيانات.", true);
-      return;
-    }
-
+  function validateAuthInputs() {
     const email = authEmailInput.value.trim();
     const password = authPasswordInput.value;
     const fullName = fullNameInput.value.trim();
 
+    if (authMode === "signup" && !fullName) {
+      setMessage(authMessage, "يرجى كتابة الاسم الكامل.", true);
+      fullNameInput.focus();
+      return null;
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setMessage(authMessage, "يرجى إدخال بريد إلكتروني صحيح.", true);
+      authEmailInput.focus();
+      return null;
+    }
+    if (!password || password.length < 6) {
+      setMessage(authMessage, "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.", true);
+      authPasswordInput.focus();
+      return null;
+    }
+    return { email, password, fullName };
+  }
+
+  authForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (isAuthSubmitting) return;
+
+    const values = validateAuthInputs();
+    if (!values) return;
+
+    if (!supabaseClient) {
+      setMessage(authMessage, "لم تكتمل إعدادات الاتصال بقاعدة البيانات.", true);
+      return;
+    }
+
+    isAuthSubmitting = true;
     authSubmitBtn.disabled = true;
     setMessage(authMessage, authMode === "signup" ? "جارٍ إنشاء الحساب..." : "جارٍ تسجيل الدخول...");
 
     try {
       if (authMode === "signup") {
-        if (!fullName) throw new Error("يرجى كتابة الاسم الكامل.");
-
         const { data, error } = await supabaseClient.auth.signUp({
-          email,
-          password,
-          options: { data: { full_name: fullName } }
+          email: values.email,
+          password: values.password,
+          options: { data: { full_name: values.fullName } }
         });
         if (error) throw error;
 
@@ -679,28 +752,35 @@
           setMessage(authMessage, "تم إنشاء الحساب وتسجيل الدخول بنجاح.");
         } else {
           setMessage(authMessage, "تم إنشاء الحساب. تحقق من بريدك الإلكتروني ثم سجّل الدخول.");
+          setAuthMode("login");
         }
       } else {
-        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        const { error } = await supabaseClient.auth.signInWithPassword({
+          email: values.email,
+          password: values.password
+        });
         if (error) throw error;
         authForm.reset();
         setMessage(authMessage, "تم تسجيل الدخول بنجاح.");
       }
     } catch (error) {
-      setMessage(authMessage, error.message || "تعذر إتمام العملية.", true);
+      setMessage(authMessage, localizeError(error), true);
     } finally {
+      isAuthSubmitting = false;
       authSubmitBtn.disabled = false;
     }
   });
 
   logoutBtn.addEventListener("click", async () => {
+    if (!supabaseClient || logoutBtn.disabled) return;
     logoutBtn.disabled = true;
     try {
       const { error } = await supabaseClient.auth.signOut();
       if (error) throw error;
+      updateAuthUI(null);
       setMessage(authMessage, "تم تسجيل الخروج.");
     } catch (error) {
-      setMessage(authMessage, error.message || "تعذر تسجيل الخروج.", true);
+      setMessage(authMessage, localizeError(error), true);
     } finally {
       logoutBtn.disabled = false;
     }
@@ -713,6 +793,7 @@
     if (currentUser) {
       const name = currentUser.user_metadata?.full_name || "مواطن مسجّل";
       authBadge.textContent = name;
+      authBadge.title = name;
       authBadge.classList.add("active");
       loggedOutView.classList.add("hidden");
       loggedInView.classList.remove("hidden");
@@ -723,6 +804,7 @@
       loadMyReports();
     } else {
       authBadge.textContent = "زائر";
+      authBadge.title = "زائر";
       authBadge.classList.remove("active");
       loggedOutView.classList.remove("hidden");
       loggedInView.classList.add("hidden");
@@ -733,11 +815,53 @@
     }
   }
 
+  function validateReportInputs() {
+    const category = $("category").value.trim();
+    const wilaya = $("wilaya").value.trim();
+    const district = $("district").value.trim();
+    const description = $("description").value.trim();
+    const incidentRaw = $("incidentTime").value;
+
+    if (!category) {
+      setMessage(formMessage, "يرجى اختيار نوع البلاغ.", true);
+      $("category").focus();
+      return null;
+    }
+    if (!wilaya) {
+      setMessage(formMessage, "يرجى اختيار الولاية.", true);
+      $("wilaya").focus();
+      return null;
+    }
+    if (!district) {
+      setMessage(formMessage, "يرجى كتابة اسم المقاطعة أو الحي.", true);
+      $("district").focus();
+      return null;
+    }
+    if (!description) {
+      setMessage(formMessage, "يرجى كتابة وصف مختصر لما حدث.", true);
+      $("description").focus();
+      return null;
+    }
+
+    let incidentIso = null;
+    if (incidentRaw) {
+      const parsed = new Date(incidentRaw);
+      if (Number.isNaN(parsed.getTime())) {
+        setMessage(formMessage, "يرجى إدخال وقت وقوع صحيح.", true);
+        $("incidentTime").focus();
+        return null;
+      }
+      incidentIso = parsed.toISOString();
+    }
+
+    return { category, wilaya, district, description, incidentIso };
+  }
+
   reportForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!reportForm.reportValidity()) return;
+    if (isReportSubmitting) return;
 
-    if (!isConfigReady()) {
+    if (!supabaseClient) {
       setMessage(formMessage, "لم تكتمل إعدادات الاتصال بقاعدة البيانات.", true);
       return;
     }
@@ -747,17 +871,21 @@
       return;
     }
 
+    const input = validateReportInputs();
+    if (!input) return;
+
     const userId = currentUser.id;
-    const incidentRaw = $("incidentTime").value;
     const payload = {
       reporter_id: userId,
-      category: $("category").value,
-      wilaya: $("wilaya").value,
-      district: $("district").value.trim(),
-      description: $("description").value.trim(),
-      incident_at: incidentRaw ? new Date(incidentRaw).toISOString() : null
+      category: input.category,
+      wilaya: input.wilaya,
+      district: input.district,
+      description: input.description,
+      incident_at: input.incidentIso,
+      status: "received"
     };
 
+    isReportSubmitting = true;
     submitReportBtn.disabled = true;
     setMessage(formMessage, "جارٍ حفظ البلاغ...");
 
@@ -768,8 +896,9 @@
       reportForm.reset();
       await loadMyReports();
     } catch (error) {
-      setMessage(formMessage, error.message || "تعذر حفظ البلاغ.", true);
+      setMessage(formMessage, localizeError(error), true);
     } finally {
+      isReportSubmitting = false;
       submitReportBtn.disabled = !currentUser;
     }
   });
@@ -804,7 +933,7 @@
   }
 
   async function loadMyReports() {
-    if (!currentUser || !isConfigReady()) return;
+    if (!currentUser || !supabaseClient) return;
 
     const userId = currentUser.id;
     const thisLoad = ++loadSequence;
@@ -827,25 +956,29 @@
         return;
       }
 
-      const ids = reports.map((report) => report.id);
-      const { data: updates, error: updatesError } = await supabaseClient
-        .from("report_updates")
-        .select("report_id, note, created_at")
-        .in("report_id", ids)
-        .order("created_at", { ascending: true });
-
-      if (updatesError) throw updatesError;
-      if (thisLoad !== loadSequence || currentUser?.id !== userId) return;
-
       const byReport = {};
-      (updates || []).forEach((update) => {
-        (byReport[update.report_id] ||= []).push(update);
-      });
+      const ids = reports.map((report) => report.id).filter(Boolean);
+      if (ids.length) {
+        const { data: updates, error: updatesError } = await supabaseClient
+          .from("report_updates")
+          .select("report_id, note, created_at")
+          .in("report_id", ids)
+          .order("created_at", { ascending: true });
+
+        if (!updatesError && Array.isArray(updates)) {
+          updates.forEach((update) => {
+            (byReport[update.report_id] ||= []).push(update);
+          });
+        }
+      }
+
+      if (thisLoad !== loadSequence || currentUser?.id !== userId) return;
 
       reportsCountText.textContent = `عدد البلاغات: ${reports.length}`;
       myReportsList.innerHTML = reports.map((report) => {
         const location = [report.wilaya, report.district].filter(Boolean).join(" — ");
         const created = formatDate(report.created_at);
+        const incident = formatDate(report.incident_at);
         const notes = byReport[report.id] || [];
         const updatesHTML = notes.length
           ? `<div class="updates-box"><b>تحديثات البلاغ</b><ul class="updates-list">${
@@ -859,7 +992,7 @@
           <div class="report-item-top">
             <div>
               <h3 class="report-item-title">${escapeHTML(report.category || "بلاغ")}</h3>
-              <div class="report-meta">${escapeHTML(location)}${created ? ` · ${escapeHTML(created)}` : ""}</div>
+              <div class="report-meta">${escapeHTML(location)}${created ? ` · أُرسل: ${escapeHTML(created)}` : ""}${incident ? ` · وقت الواقعة: ${escapeHTML(incident)}` : ""}</div>
             </div>
             <span class="status-pill">${escapeHTML(translateStatus(report.status))}</span>
           </div>
@@ -870,7 +1003,7 @@
     } catch (error) {
       if (thisLoad !== loadSequence || currentUser?.id !== userId) return;
       reportsCountText.textContent = "تعذر تحميل البلاغات";
-      myReportsList.innerHTML = `<p class="empty-state">تعذر تحميل البلاغات: ${escapeHTML(error.message || "خطأ غير متوقع")}</p>`;
+      myReportsList.innerHTML = `<p class="empty-state">تعذر تحميل البلاغات: ${escapeHTML(localizeError(error))}</p>`;
     }
   }
 
@@ -883,7 +1016,7 @@
   });
 
   async function initAuth() {
-    if (!isConfigReady()) {
+    if (!supabaseClient) {
       updateAuthUI(null);
       setMessage(authMessage, "يجب إعداد رابط Supabase والمفتاح العام قبل تشغيل الموقع.", true);
       return;
@@ -898,7 +1031,7 @@
         updateAuthUI(session?.user || null);
       });
     } catch (error) {
-      setMessage(authMessage, error.message || "تعذر الاتصال بخدمة الحسابات.", true);
+      setMessage(authMessage, localizeError(error), true);
     }
   }
 
