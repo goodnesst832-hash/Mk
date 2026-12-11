@@ -36,7 +36,6 @@
 .safety-banner{margin:0 max(7vw,24px) 65px;background:#fff4e9;border:1px solid #f1d4b5;border-radius:14px;padding:18px 22px;display:flex;gap:15px;align-items:flex-start}.safety-banner>span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#d9822b;color:#fff;font-weight:900;flex-shrink:0}.safety-banner b{font-size:13px}.safety-banner p{margin:4px 0 0;font-size:12px;color:#795a3c;line-height:1.8}
 footer{background:#0e1b30;color:#aebed0;padding:28px max(7vw,24px);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}footer .brand{color:#fff}footer p,footer>small{font-size:10px}
 @media(max-width:960px){.topbar nav{display:none}}@media(max-width:850px){.topbar{padding:0 18px}.hero{grid-template-columns:1fr;padding:55px 24px;gap:30px}.hero-visual{max-width:550px;width:100%;margin:auto}.service-grid{grid-template-columns:repeat(2,1fr)}.section{padding:58px 22px}}@media(max-width:520px){.country,.auth-badge{font-size:10px;padding:7px 9px}.hero h1{font-size:37px}.service-grid,.steps,.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.report-card,.account-card,.tracker-wrap{padding:18px}.section-heading h2{font-size:25px}footer{display:block}footer p{line-height:1.8}}
-/* منع التحديد والنسخ قدر الإمكان مع إبقاء حقول الإدخال قابلة للتحرير */
 body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{user-select:text!important;-webkit-user-select:text!important}
 </style>
@@ -67,16 +66,15 @@ input,textarea,select{user-select:text!important;-webkit-user-select:text!import
 <div id="reportAuthNotice" class="auth-gate-box">يرجى <a href="#account">تسجيل الدخول أو إنشاء حساب</a> أولاً لتفعيل إرسال البلاغ.</div>
 <form id="reportForm" class="report-card" novalidate><div class="form-grid">
 <label>نوع البلاغ
-  <select id="category" required>
-    <option value="">اختر نوع البلاغ</option>
-    <option value="theft_assault">السرقة والاعتداء</option>
-    <option value="suspicious_activity">نشاط مشبوه</option>
-    <option value="traffic_accident">حادث مروري</option>
-    <option value="fire_emergency">حريق أو طوارئ</option>
-    <option value="public_danger">خطر عام</option>
-    <option value="other">أخرى</option>
-  </select>
-</label>
+<select id="category" required>
+<option value="">اختر نوع البلاغ</option>
+<option value="theft_assault">السرقة والاعتداء</option>
+<option value="suspicious_activity">نشاط مشبوه</option>
+<option value="traffic_accident">حادث مروري</option>
+<option value="fire_emergency">حريق أو طوارئ</option>
+<option value="public_danger">خطر عام</option>
+<option value="other">أخرى</option>
+</select></label>
 <label>الولاية<select id="wilaya" required><option value="">اختر الولاية</option><option>الحوض الشرقي</option><option>الحوض الغربي</option><option>لعصابه</option><option>كوركول</option><option>لبراكنه</option><option>اترارزه</option><option>آدرار</option><option>داخلت نواذيبو</option><option>تكانت</option><option>كيديماغا</option><option>تيرس زمور</option><option>إينشيري</option><option>نواكشوط الشمالية</option><option>نواكشوط الغربية</option><option>نواكشوط الجنوبية</option></select></label>
 <label>المقاطعة أو الحي<input id="district" type="text" maxlength="120" placeholder="اكتب اسم المقاطعة أو الحي" required></label>
 <label>وقت وقوع الواقعة (اختياري)<input id="incidentTime" type="datetime-local"></label>
@@ -102,22 +100,36 @@ const reportsCountText=$("reportsCountText"),refreshReportsBtn=$("refreshReports
 let authMode="login",currentUser=null,loadSequence=0,isAuthSubmitting=false,isReportSubmitting=false;
 const CATEGORY_LABELS={theft_assault:"السرقة والاعتداء",suspicious_activity:"نشاط مشبوه",traffic_accident:"حادث مروري",fire_emergency:"حريق أو طوارئ",public_danger:"خطر عام",other:"أخرى"};
 const supabaseClient=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL.trim(),SUPABASE_ANON_KEY.trim()):null;
+
 function localizeError(err){
- const raw=err&&(err.message||err.error_description)?String(err.message||err.error_description):"",lower=raw.toLowerCase();
+ const raw=err&&(err.message||err.error_description)?String(err.message||err.error_description):"";
+ const lower=raw.toLowerCase();
  if(!raw)return"تعذر إتمام العملية.";
  if(lower.includes("invalid login credentials"))return"البريد الإلكتروني أو كلمة المرور غير صحيحة.";
  if(lower.includes("email not confirmed"))return"يرجى تأكيد بريدك الإلكتروني أولاً قبل تسجيل الدخول.";
  if(lower.includes("user already registered")||lower.includes("already exists"))return"هذا البريد الإلكتروني مسجّل مسبقاً.";
  if(lower.includes("password should be at least"))return"يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.";
- if(lower.includes("row-level security"))return"تعذر تنفيذ العملية بسبب سياسات الصلاحيات في قاعدة البيانات.";
- if(lower.includes("reports_category_check")||lower.includes("violates check constraint"))return"تصنيف البلاغ غير مقبول. تحقق من اختيار نوع البلاغ.";
- if(lower.includes("column")&&lower.includes("does not exist"))return"يوجد حقل غير مطابق بين الموقع وجدول البلاغات في قاعدة البيانات.";
+ if(lower.includes("row-level security")||lower.includes("rls"))return"رفضت صلاحيات قاعدة البيانات هذه العملية. راجع سياسات الوصول إلى جدول البلاغات.";
+ if(lower.includes("reports_category_check"))return"نوع البلاغ غير مطابق للقيم التي تسمح بها قاعدة البيانات.";
+ if(lower.includes("reports_wilaya_check"))return"اسم الولاية غير مطابق للأسماء المعتمدة في قاعدة البيانات.";
+ if(lower.includes("reports_status_check"))return"حالة البلاغ غير مقبولة في قاعدة البيانات.";
+ if(lower.includes("violates check constraint"))return"رفضت قاعدة البيانات إحدى القيم المرسلة. رسالة الخادم: "+raw;
+ if(lower.includes("null value")||lower.includes("not-null constraint"))return"هناك حقل إلزامي لم تصل إليه قيمة، أو لا يملك قيمة افتراضية. رسالة الخادم: "+raw;
+ if(lower.includes("column")&&lower.includes("does not exist"))return"يوجد حقل غير مطابق بين الموقع وجدول البلاغات.";
  if(lower.includes("failed to fetch")||lower.includes("networkerror"))return"تعذر الاتصال بالخادم، تحقق من الإنترنت.";
  return raw;
 }
 function setMessage(el,msg,isError=false){el.textContent=msg||"";el.classList.toggle("error",!!isError);}
-function setAuthMode(mode){authMode=mode;const signup=mode==="signup";tabLogin.classList.toggle("active",!signup);tabSignup.classList.toggle("active",signup);fullNameField.classList.toggle("hidden",!signup);fullNameInput.required=signup;authPasswordInput.autocomplete=signup?"new-password":"current-password";authSubmitBtn.textContent=signup?"إنشاء حساب":"تسجيل الدخول";setMessage(authMessage,"");}
-tabLogin.addEventListener("click",()=>setAuthMode("login"));tabSignup.addEventListener("click",()=>setAuthMode("signup"));
+function setAuthMode(mode){
+ authMode=mode;const signup=mode==="signup";
+ tabLogin.classList.toggle("active",!signup);tabSignup.classList.toggle("active",signup);
+ fullNameField.classList.toggle("hidden",!signup);fullNameInput.required=signup;
+ authPasswordInput.autocomplete=signup?"new-password":"current-password";
+ authSubmitBtn.textContent=signup?"إنشاء حساب":"تسجيل الدخول";setMessage(authMessage,"");
+}
+tabLogin.addEventListener("click",()=>setAuthMode("login"));
+tabSignup.addEventListener("click",()=>setAuthMode("signup"));
+
 function validateAuthInputs(){
  const email=authEmailInput.value.trim(),password=authPasswordInput.value,fullName=fullNameInput.value.trim();
  if(authMode==="signup"&&!fullName){setMessage(authMessage,"يرجى كتابة الاسم الكامل.",true);fullNameInput.focus();return null;}
@@ -126,45 +138,63 @@ function validateAuthInputs(){
  return{email,password,fullName};
 }
 authForm.addEventListener("submit",async event=>{
- event.preventDefault();if(isAuthSubmitting)return;const values=validateAuthInputs();if(!values)return;
+ event.preventDefault();if(isAuthSubmitting)return;
+ const values=validateAuthInputs();if(!values)return;
  if(!supabaseClient){setMessage(authMessage,"تعذر تهيئة عميل Supabase.",true);return;}
- isAuthSubmitting=true;authSubmitBtn.disabled=true;setMessage(authMessage,authMode==="signup"?"جارٍ إنشاء الحساب...":"جارٍ تسجيل الدخول...");
+ isAuthSubmitting=true;authSubmitBtn.disabled=true;
+ setMessage(authMessage,authMode==="signup"?"جارٍ إنشاء الحساب...":"جارٍ تسجيل الدخول...");
  try{
   if(authMode==="signup"){
-   const{data,error}=await supabaseClient.auth.signUp({email:values.email,password:values.password,options:{data:{full_name:values.fullName}}});if(error)throw error;
-   authForm.reset();if(data.session)setMessage(authMessage,"تم إنشاء الحساب وتسجيل الدخول بنجاح.");else{setMessage(authMessage,"تم إنشاء الحساب. تحقق من بريدك الإلكتروني ثم سجّل الدخول.");setAuthMode("login");}
+   const{data,error}=await supabaseClient.auth.signUp({email:values.email,password:values.password,options:{data:{full_name:values.fullName}}});
+   if(error)throw error;
+   authForm.reset();
+   if(data.session){setMessage(authMessage,"تم إنشاء الحساب وتسجيل الدخول بنجاح.");}
+   else{setMessage(authMessage,"تم إنشاء الحساب. تحقق من بريدك الإلكتروني ثم سجّل الدخول.");setAuthMode("login");}
   }else{
-   const{error}=await supabaseClient.auth.signInWithPassword({email:values.email,password:values.password});if(error)throw error;
+   const{error}=await supabaseClient.auth.signInWithPassword({email:values.email,password:values.password});
+   if(error)throw error;
    authForm.reset();setMessage(authMessage,"تم تسجيل الدخول بنجاح.");
   }
  }catch(error){setMessage(authMessage,localizeError(error),true);}
  finally{isAuthSubmitting=false;authSubmitBtn.disabled=false;}
 });
 logoutBtn.addEventListener("click",async()=>{
- if(!supabaseClient||logoutBtn.disabled)return;logoutBtn.disabled=true;
+ if(!supabaseClient||logoutBtn.disabled)return;
+ logoutBtn.disabled=true;
  try{const{error}=await supabaseClient.auth.signOut();if(error)throw error;updateAuthUI(null);setMessage(authMessage,"تم تسجيل الخروج.");}
- catch(error){setMessage(authMessage,localizeError(error),true);}finally{logoutBtn.disabled=false;}
+ catch(error){setMessage(authMessage,localizeError(error),true);}
+ finally{logoutBtn.disabled=false;}
 });
+
 function updateAuthUI(user){
  currentUser=user||null;loadSequence++;
  if(currentUser){
-  const name=currentUser.user_metadata?.full_name||"مواطن مسجّل";authBadge.textContent=name;authBadge.title=name;authBadge.classList.add("active");
-  loggedOutView.classList.add("hidden");loggedInView.classList.remove("hidden");userDisplayName.textContent=name;userDisplayEmail.textContent=currentUser.email||"";
-  reportAuthNotice.classList.add("hidden");submitReportBtn.disabled=false;loadMyReports();
+  const name=currentUser.user_metadata?.full_name||"مواطن مسجّل";
+  authBadge.textContent=name;authBadge.title=name;authBadge.classList.add("active");
+  loggedOutView.classList.add("hidden");loggedInView.classList.remove("hidden");
+  userDisplayName.textContent=name;userDisplayEmail.textContent=currentUser.email||"";
+  reportAuthNotice.classList.add("hidden");loadMyReports();
  }else{
-  authBadge.textContent="زائر";authBadge.title="زائر";authBadge.classList.remove("active");loggedOutView.classList.remove("hidden");loggedInView.classList.add("hidden");
-  reportAuthNotice.classList.remove("hidden");submitReportBtn.disabled=false;reportsCountText.textContent="سجّل الدخول لعرض بلاغاتك.";myReportsList.innerHTML='<p class="empty-state">سجّل الدخول لعرض بلاغاتك.</p>';
+  authBadge.textContent="زائر";authBadge.title="زائر";authBadge.classList.remove("active");
+  loggedOutView.classList.remove("hidden");loggedInView.classList.add("hidden");
+  reportAuthNotice.classList.remove("hidden");reportsCountText.textContent="سجّل الدخول لعرض بلاغاتك.";
+  myReportsList.innerHTML='<p class="empty-state">سجّل الدخول لعرض بلاغاتك.</p>';
  }
 }
+
 function validateReportInputs(){
- const category=$("category").value.trim(),wilaya=$("wilaya").value.trim(),district=$("district").value.trim(),description=$("description").value.trim(),incidentRaw=$("incidentTime").value;
+ const category=$("category").value.trim(),wilaya=$("wilaya").value.trim();
+ const district=$("district").value.trim(),description=$("description").value.trim();
+ const incidentRaw=$("incidentTime").value;
  if(!category||!Object.hasOwn(CATEGORY_LABELS,category)){setMessage(formMessage,"يرجى اختيار نوع بلاغ صحيح.",true);$("category").focus();return null;}
  if(!wilaya){setMessage(formMessage,"يرجى اختيار الولاية.",true);$("wilaya").focus();return null;}
  if(!district){setMessage(formMessage,"يرجى كتابة اسم المقاطعة أو الحي.",true);$("district").focus();return null;}
- if(!description){setMessage(formMessage,"يرجى كتابة وصف مختصر لما حدث.",true);$("description").focus();return null;}
- let incidentIso=null;if(incidentRaw){const parsed=new Date(incidentRaw);if(Number.isNaN(parsed.getTime())){setMessage(formMessage,"يرجى إدخال وقت وقوع صحيح.",true);$("incidentTime").focus();return null;}incidentIso=parsed.toISOString();}
+ if(description.length<10){setMessage(formMessage,"يرجى كتابة وصف لا يقل عن 10 أحرف.",true);$("description").focus();return null;}
+ let incidentIso=null;
+ if(incidentRaw){const parsed=new Date(incidentRaw);if(Number.isNaN(parsed.getTime())){setMessage(formMessage,"يرجى إدخال وقت وقوع صحيح.",true);$("incidentTime").focus();return null;}incidentIso=parsed.toISOString();}
  return{category,wilaya,district,description,incidentIso};
 }
+
 reportForm.addEventListener("submit",async event=>{
  event.preventDefault();if(isReportSubmitting)return;
  if(!supabaseClient){setMessage(formMessage,"تعذر تهيئة عميل Supabase.",true);return;}
@@ -173,48 +203,105 @@ reportForm.addEventListener("submit",async event=>{
   reportAuthNotice.classList.remove("hidden");$("account").scrollIntoView({behavior:"smooth",block:"center"});return;
  }
  const input=validateReportInputs();if(!input)return;
- const payload={reporter_id:currentUser.id,category:input.category,wilaya:input.wilaya,district:input.district,description:input.description,incident_at:input.incidentIso,status:"received"};
+ // is_public مطلوب في جدول reports؛ نرسله false لحماية خصوصية البلاغ.
+ // لا نرسل status حتى تستخدم قاعدة البيانات القيمة الافتراضية المعتمدة لديها.
+ const payload={
+  reporter_id:currentUser.id,
+  category:input.category,
+  wilaya:input.wilaya,
+  district:input.district,
+  description:input.description,
+  incident_at:input.incidentIso,
+  is_public:false
+ };
  isReportSubmitting=true;submitReportBtn.disabled=true;setMessage(formMessage,"جارٍ حفظ البلاغ...");
  try{
-  const{error}=await supabaseClient.from("reports").insert(payload);if(error)throw error;
-  setMessage(formMessage,"تم حفظ البلاغ في قاعدة البيانات بنجاح.");reportForm.reset();await loadMyReports();
+  const{data,error}=await supabaseClient.from("reports").insert(payload).select("id").single();
+  if(error)throw error;
+  setMessage(formMessage,"تم حفظ البلاغ بنجاح. رقم البلاغ: "+String(data?.id||""));
+  reportForm.reset();await loadMyReports();
  }catch(error){setMessage(formMessage,localizeError(error),true);}
  finally{isReportSubmitting=false;submitReportBtn.disabled=false;}
 });
-function escapeHTML(value){return String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");}
-function formatDate(value){if(!value)return"";const date=new Date(value);if(Number.isNaN(date.getTime()))return"";return date.toLocaleString("ar-MR",{dateStyle:"medium",timeStyle:"short"});}
-function translateStatus(status){const labels={received:"تم استلام البلاغ",pending:"قيد المراجعة",reviewing:"قيد المراجعة",in_progress:"جارٍ المعالجة",resolved:"تمت المعالجة",rejected:"لم يتم اعتماد البلاغ",closed:"مغلق"};return labels[status]||status||"قيد المراجعة";}
+
+function escapeHTML(value){
+ return String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+}
+function formatDate(value){
+ if(!value)return"";const date=new Date(value);if(Number.isNaN(date.getTime()))return"";
+ return date.toLocaleString("ar-MR",{dateStyle:"medium",timeStyle:"short"});
+}
+function translateStatus(status){
+ const labels={
+  received:"تم استلام البلاغ",pending:"قيد المراجعة",reviewing:"قيد المراجعة",
+  under_review:"قيد المراجعة",in_progress:"جارٍ المعالجة",referred:"تمت الإحالة",
+  resolved:"تمت المعالجة",rejected:"لم يتم اعتماد البلاغ",closed:"مغلق"
+ };
+ return labels[status]||status||"قيد المراجعة";
+}
+
 async function loadMyReports(){
- if(!currentUser||!supabaseClient)return;const userId=currentUser.id,thisLoad=++loadSequence;
- reportsCountText.textContent="جارٍ تحميل البلاغات...";myReportsList.innerHTML='<p class="empty-state">جارٍ جلب بياناتك...</p>';
+ if(!currentUser||!supabaseClient)return;
+ const userId=currentUser.id,thisLoad=++loadSequence;
+ reportsCountText.textContent="جارٍ تحميل البلاغات...";
+ myReportsList.innerHTML='<p class="empty-state">جارٍ جلب بياناتك...</p>';
  try{
-  const{data:reports,error}=await supabaseClient.from("reports").select("id,category,wilaya,district,description,incident_at,status,created_at").eq("reporter_id",userId).order("created_at",{ascending:false});if(error)throw error;
+  const{data:reports,error}=await supabaseClient.from("reports")
+   .select("id,category,wilaya,district,description,incident_at,status,created_at")
+   .eq("reporter_id",userId).order("created_at",{ascending:false});
+  if(error)throw error;
   if(thisLoad!==loadSequence||currentUser?.id!==userId)return;
-  if(!reports?.length){reportsCountText.textContent="عدد البلاغات: 0";myReportsList.innerHTML='<p class="empty-state">لم تقدم أي بلاغ حتى الآن.</p>';return;}
+  if(!reports?.length){
+   reportsCountText.textContent="عدد البلاغات: 0";
+   myReportsList.innerHTML='<p class="empty-state">لم تقدم أي بلاغ حتى الآن.</p>';return;
+  }
   const byReport={},ids=reports.map(r=>r.id).filter(Boolean);
-  if(ids.length){const{data:updates,error:updatesError}=await supabaseClient.from("report_updates").select("report_id,note,created_at").in("report_id",ids).order("created_at",{ascending:true});if(!updatesError&&Array.isArray(updates))updates.forEach(update=>{(byReport[update.report_id]??=[]).push(update);});}
+  if(ids.length){
+   const{data:updates,error:updatesError}=await supabaseClient.from("report_updates")
+    .select("report_id,note,created_at").in("report_id",ids).order("created_at",{ascending:true});
+   if(!updatesError&&Array.isArray(updates))updates.forEach(update=>{
+    (byReport[update.report_id]??=[]).push(update);
+   });
+  }
   if(thisLoad!==loadSequence||currentUser?.id!==userId)return;
   reportsCountText.textContent=`عدد البلاغات: ${reports.length}`;
   myReportsList.innerHTML=reports.map(report=>{
-   const location=[report.wilaya,report.district].filter(Boolean).join(" — "),created=formatDate(report.created_at),incident=formatDate(report.incident_at),notes=byReport[report.id]||[];
-   const updatesHTML=notes.length?`<div class="updates-box"><b>تحديثات البلاغ</b><ul class="updates-list">${notes.map(item=>`<li>${escapeHTML(item.note||"تحديث جديد")}${item.created_at?`<small>(${escapeHTML(formatDate(item.created_at))})</small>`:""}</li>`).join("")}</ul></div>`:'<div class="updates-box"><span class="muted-text">لا توجد تحديثات إضافية حتى الآن.</span></div>';
+   const location=[report.wilaya,report.district].filter(Boolean).join(" — ");
+   const created=formatDate(report.created_at),incident=formatDate(report.incident_at);
+   const notes=byReport[report.id]||[];
+   const updatesHTML=notes.length
+    ?`<div class="updates-box"><b>تحديثات البلاغ</b><ul class="updates-list">${notes.map(item=>`<li>${escapeHTML(item.note||"تحديث جديد")}${item.created_at?`<small>(${escapeHTML(formatDate(item.created_at))})</small>`:""}</li>`).join("")}</ul></div>`
+    :'<div class="updates-box"><span class="muted-text">لا توجد تحديثات إضافية حتى الآن.</span></div>';
    return`<article class="report-item"><div class="report-item-top"><div><h3 class="report-item-title">${escapeHTML(CATEGORY_LABELS[report.category]||report.category||"بلاغ")}</h3><div class="report-meta">${escapeHTML(location)}${created?` · أُرسل: ${escapeHTML(created)}`:""}${incident?` · وقت الواقعة: ${escapeHTML(incident)}`:""}</div></div><span class="status-pill">${escapeHTML(translateStatus(report.status))}</span></div><p class="report-desc">${escapeHTML(report.description||"")}</p>${updatesHTML}</article>`;
   }).join("");
- }catch(error){if(thisLoad!==loadSequence||currentUser?.id!==userId)return;reportsCountText.textContent="تعذر تحميل البلاغات";myReportsList.innerHTML=`<p class="empty-state">تعذر تحميل البلاغات: ${escapeHTML(localizeError(error))}</p>`;}
+ }catch(error){
+  if(thisLoad!==loadSequence||currentUser?.id!==userId)return;
+  reportsCountText.textContent="تعذر تحميل البلاغات";
+  myReportsList.innerHTML=`<p class="empty-state">تعذر تحميل البلاغات: ${escapeHTML(localizeError(error))}</p>`;
+ }
 }
-refreshReportsBtn.addEventListener("click",()=>{if(!currentUser){setMessage(authMessage,"يرجى تسجيل الدخول أولاً لعرض بلاغاتك.",true);return;}loadMyReports();});
+refreshReportsBtn.addEventListener("click",()=>{
+ if(!currentUser){setMessage(authMessage,"يرجى تسجيل الدخول أولاً لعرض بلاغاتك.",true);return;}
+ loadMyReports();
+});
+
 async function initAuth(){
  if(!supabaseClient){updateAuthUI(null);setMessage(authMessage,"تعذر تهيئة عميل Supabase.",true);return;}
- try{const{data,error}=await supabaseClient.auth.getSession();if(error)throw error;updateAuthUI(data.session?.user||null);supabaseClient.auth.onAuthStateChange((_event,session)=>updateAuthUI(session?.user||null));}
- catch(error){setMessage(authMessage,localizeError(error),true);}
+ try{
+  const{data,error}=await supabaseClient.auth.getSession();if(error)throw error;
+  updateAuthUI(data.session?.user||null);
+  supabaseClient.auth.onAuthStateChange((_event,session)=>updateAuthUI(session?.user||null));
+ }catch(error){setMessage(authMessage,localizeError(error),true);}
 }
 initAuth();
-/* تعطيل أوامر النسخ الشائعة من الواجهة؛ لا يمنع استخراج الملفات من أدوات المطور أو الشبكة */
+
+// هذه القيود شكلية فقط ولا توفر حماية حقيقية للكود أو البيانات.
 document.addEventListener("contextmenu",event=>event.preventDefault());
 document.addEventListener("copy",event=>{if(!["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))event.preventDefault();});
 document.addEventListener("cut",event=>{if(!["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))event.preventDefault();});
 document.addEventListener("keydown",event=>{
- const key=event.key.toLowerCase(),blocked=(event.ctrlKey||event.metaKey)&&["c","x","u","s","a","p"].includes(key);
+ const key=event.key.toLowerCase();
+ const blocked=(event.ctrlKey||event.metaKey)&&["c","x","u","s","a","p"].includes(key);
  if(blocked&&!["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)){event.preventDefault();event.stopPropagation();}
  if(event.key==="F12"||(event.ctrlKey&&event.shiftKey&&["i","j","c"].includes(key))){event.preventDefault();event.stopPropagation();}
 });
