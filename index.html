@@ -66,7 +66,17 @@ input,textarea,select{user-select:text!important;-webkit-user-select:text!import
 <section class="section report-section" id="report"><div class="section-heading"><span class="eyebrow">نموذج البلاغ</span><h2>إعداد بلاغ</h2><p>يُحفظ البلاغ مرتبطاً بحسابك المسجّل مباشرة في قاعدة البيانات.</p></div>
 <div id="reportAuthNotice" class="auth-gate-box">يرجى <a href="#account">تسجيل الدخول أو إنشاء حساب</a> أولاً لتفعيل إرسال البلاغ.</div>
 <form id="reportForm" class="report-card" novalidate><div class="form-grid">
-<label>نوع البلاغ<select id="category" required><option value="">اختر نوع البلاغ</option><option value="theft_assault">سرقة أو اعتداء</option><option value="suspicious_activity">اشتباه في نشاط مخالف للقانون</option><option value="traffic_accident">حادث مروري</option><option value="fire_emergency">حريق أو خطر طارئ</option><option value="public_danger">تخريب أو خطر عام</option><option value="other">أخرى</option></select></label>
+<label>نوع البلاغ
+  <select id="category" required>
+    <option value="">اختر نوع البلاغ</option>
+    <option value="theft_assault">السرقة والاعتداء</option>
+    <option value="suspicious_activity">نشاط مشبوه</option>
+    <option value="traffic_accident">حادث مروري</option>
+    <option value="fire_emergency">حريق أو طوارئ</option>
+    <option value="public_danger">خطر عام</option>
+    <option value="other">أخرى</option>
+  </select>
+</label>
 <label>الولاية<select id="wilaya" required><option value="">اختر الولاية</option><option>الحوض الشرقي</option><option>الحوض الغربي</option><option>لعصابه</option><option>كوركول</option><option>لبراكنه</option><option>اترارزه</option><option>آدرار</option><option>داخلت نواذيبو</option><option>تكانت</option><option>كيديماغا</option><option>تيرس زمور</option><option>إينشيري</option><option>نواكشوط الشمالية</option><option>نواكشوط الغربية</option><option>نواكشوط الجنوبية</option></select></label>
 <label>المقاطعة أو الحي<input id="district" type="text" maxlength="120" placeholder="اكتب اسم المقاطعة أو الحي" required></label>
 <label>وقت وقوع الواقعة (اختياري)<input id="incidentTime" type="datetime-local"></label>
@@ -90,7 +100,7 @@ const authMessage=$("authMessage"),logoutBtn=$("logoutBtn"),userDisplayName=$("u
 const reportAuthNotice=$("reportAuthNotice"),reportForm=$("reportForm"),submitReportBtn=$("submitReportBtn"),formMessage=$("formMessage");
 const reportsCountText=$("reportsCountText"),refreshReportsBtn=$("refreshReportsBtn"),myReportsList=$("myReportsList");
 let authMode="login",currentUser=null,loadSequence=0,isAuthSubmitting=false,isReportSubmitting=false;
-const CATEGORY_LABELS={theft_assault:"سرقة أو اعتداء",suspicious_activity:"اشتباه في نشاط مخالف للقانون",traffic_accident:"حادث مروري",fire_emergency:"حريق أو خطر طارئ",public_danger:"تخريب أو خطر عام",other:"أخرى"};
+const CATEGORY_LABELS={theft_assault:"السرقة والاعتداء",suspicious_activity:"نشاط مشبوه",traffic_accident:"حادث مروري",fire_emergency:"حريق أو طوارئ",public_danger:"خطر عام",other:"أخرى"};
 const supabaseClient=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL.trim(),SUPABASE_ANON_KEY.trim()):null;
 function localizeError(err){
  const raw=err&&(err.message||err.error_description)?String(err.message||err.error_description):"",lower=raw.toLowerCase();
@@ -163,8 +173,7 @@ reportForm.addEventListener("submit",async event=>{
   reportAuthNotice.classList.remove("hidden");$("account").scrollIntoView({behavior:"smooth",block:"center"});return;
  }
  const input=validateReportInputs();if(!input)return;
- const userId=currentUser.id;
- const payload={reporter_id:userId,category:input.category,wilaya:input.wilaya,district:input.district,description:input.description,incident_at:input.incidentIso,status:"received"};
+ const payload={reporter_id:currentUser.id,category:input.category,wilaya:input.wilaya,district:input.district,description:input.description,incident_at:input.incidentIso,status:"received"};
  isReportSubmitting=true;submitReportBtn.disabled=true;setMessage(formMessage,"جارٍ حفظ البلاغ...");
  try{
   const{error}=await supabaseClient.from("reports").insert(payload);if(error)throw error;
